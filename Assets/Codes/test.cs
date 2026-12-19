@@ -4,6 +4,7 @@ public class PlayerMovement : MonoBehaviour
 {
     [Header("Podešavanja")]
     public float brzinaKretanja = 6f;
+    public float visinaSkoka = 1.5f; // Novo: koliko visoko skačeš
     public float osetljivostMisa = 2f;
     public float gravitacija = -9.81f;
     public Transform kamera;
@@ -15,7 +16,6 @@ public class PlayerMovement : MonoBehaviour
     void Start()
     {
         controller = GetComponent<CharacterController>();
-        // Zaključava kursor miša u centar ekrana dok igraš
         Cursor.lockState = CursorLockMode.Locked;
     }
 
@@ -38,12 +38,18 @@ public class PlayerMovement : MonoBehaviour
         Vector3 pokret = transform.right * x + transform.forward * z;
         controller.Move(pokret * brzinaKretanja * Time.deltaTime);
 
-        // 3. Gravitacija (da ne lebdi u vazduhu)
+        // 3. Provera tla i skakanje (Jump = Space)
         if (controller.isGrounded && vertikalnaBrzina < 0)
         {
             vertikalnaBrzina = -2f;
         }
 
+        if (Input.GetButtonDown("Jump") && controller.isGrounded)
+        {
+            vertikalnaBrzina = Mathf.Sqrt(visinaSkoka * -2f * gravitacija);
+        }
+
+        // 4. Gravitacija
         vertikalnaBrzina += gravitacija * Time.deltaTime;
         controller.Move(Vector3.up * vertikalnaBrzina * Time.deltaTime);
     }
