@@ -4,7 +4,7 @@ public class PlayerMovement : MonoBehaviour
 {
     [Header("Podešavanja")]
     public float brzinaKretanja = 6f;
-    public float visinaSkoka = 1.5f; // Novo: koliko visoko skačeš
+    public float visinaSkoka = 1.5f;
     public float osetljivostMisa = 2f;
     public float gravitacija = -9.81f;
     public Transform kamera;
@@ -21,7 +21,6 @@ public class PlayerMovement : MonoBehaviour
 
     void Update()
     {
-        // 1. Gledanje mišem
         float misX = Input.GetAxis("Mouse X") * osetljivostMisa;
         float misY = Input.GetAxis("Mouse Y") * osetljivostMisa;
 
@@ -31,14 +30,12 @@ public class PlayerMovement : MonoBehaviour
         kamera.localRotation = Quaternion.Euler(rotacijaGoreDole, 0f, 0f);
         transform.Rotate(Vector3.up * misX);
 
-        // 2. Kretanje (WASD ili strelice)
         float x = Input.GetAxis("Horizontal");
         float z = Input.GetAxis("Vertical");
 
         Vector3 pokret = transform.right * x + transform.forward * z;
         controller.Move(pokret * brzinaKretanja * Time.deltaTime);
 
-        // 3. Provera tla i skakanje (Jump = Space)
         if (controller.isGrounded && vertikalnaBrzina < 0)
         {
             vertikalnaBrzina = -2f;
@@ -49,7 +46,6 @@ public class PlayerMovement : MonoBehaviour
             vertikalnaBrzina = Mathf.Sqrt(visinaSkoka * -2f * gravitacija);
         }
 
-        // 4. Gravitacija
         vertikalnaBrzina += gravitacija * Time.deltaTime;
         controller.Move(Vector3.up * vertikalnaBrzina * Time.deltaTime);
     }
